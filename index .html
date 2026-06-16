@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Piter</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --accent: #22d3ee;
+      --accent2: #a78bfa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px; color: var(--text);
+      background: radial-gradient(circle at 20% 20%, #1d4ed8 0%, transparent 40%),
+                  radial-gradient(circle at 80% 0%, #7c3aed 0%, transparent 35%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .card {
+      width: min(900px, 100%); background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(10px); border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    .badge { display: inline-block; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #0f172a; background: linear-gradient(90deg, var(--accent), var(--accent2)); padding: 6px 10px; border-radius: 999px; font-weight: 700; margin-bottom: 14px; }
+    h1 { font-size: clamp(30px, 5vw, 56px); line-height: 1.05; margin-bottom: 12px; }
+    .highlight { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    p { color: var(--muted); font-size: 16px; margin-bottom: 22px; max-width: 680px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    button { border: none; cursor: pointer; padding: 12px 18px; border-radius: 12px; font-weight: 700; transition: 0.2s ease; }
+    .btn-primary { color: #0f172a; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(34, 211, 238, 0.28); }
+    .btn-secondary { background: rgba(148, 163, 184, 0.15); color: var(--text); border: 1px solid rgba(148, 163, 184, 0.2); }
+    .btn-secondary:hover { background: rgba(148, 163, 184, 0.25); }
+    .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    .chip { font-size: 12px; padding: 8px 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); color: var(--text); border: 1px solid rgba(148, 163, 184, 0.25); }
+    .chat-wrap { margin-top: 8px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px; overflow: hidden; background: rgba(15, 23, 42, 0.4); }
+    .chat-box { height: 280px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #0f172a; font-weight: 600; }
+    .msg.bot { align-self: flex-start; background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.25); color: var(--text); }
+    .typing { align-self: flex-start; font-size: 12px; color: #cbd5e1; opacity: 0.9; padding: 0 4px; }
+    .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.7); }
+    .chat-input input { flex: 1; border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(30, 41, 59, 0.75); color: var(--text); border-radius: 10px; padding: 10px 12px; outline: none; }
+    .footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 14px; border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 14px; margin-top: 18px; }
+    #currentTime { color: #c4b5fd; font-weight: 700; }
+    .status { color: #67e8f9; font-weight: 700; }
+    .voice-status { font-size: 12px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Future Assistant</span>
+    <h1>Halo, saya <span class="highlight">AI Piter</span> 🚀</h1>
+    <p>Asisten pintar kamu. Chat tersimpan otomatis, suara laki-laki berat, dan bisa tampilkan ulang semua pesan kamu.</p>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="addBotMessage('AI Piter siap membantu!')">Mulai Sekarang</button>
+      <button class="btn-secondary" onclick="clearChat()">Hapus Chat</button>
+      <button class="btn-secondary" onclick="toggleVoice()" id="voiceBtn">Suara: ON</button>
+    </div>
+    <div class="voice-status" id="voiceStatus">Mode suara: Laki-laki (berat)</div>
+
+    <div class="quick-replies">
+      <button class="chip" onclick="useQuickReply('Halo AI Piter')">Halo</button>
+      <button class="chip" onclick="useQuickReply('Bantu saya belajar coding')">Belajar Coding</button>
+      <button class="chip" onclick="useQuickReply('Kasih ide konten')">Ide Konten</button>
+      <button class="chip" onclick="useQuickReply('Siapa kamu?')">Siapa kamu?</button>
+      <button class="chip" onclick="useQuickReply('Akun')">Akun</button>
+    </div>
+
+    <section class="chat-wrap">
+      <div id="chatBox" class="chat-box"></div>
+      <div class="chat-input">
+        <input id="chatInput" type="text" placeholder="Tulis pesan ke AI Piter..." />
+        <button class="btn-primary" onclick="sendMessage()">Kirim</button>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div>Status: <span class="status">Online</span></div>
+      <div>UTC Time: <span id="currentTime">Loading...</span></div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const CHAT_KEY = 'ai_piter_chat_history';
+    const VOICE_KEY = 'ai_piter_voice_on';
+    const STATE_EMAIL_KEY = 'ai_piter_waiting_email';
+    const STATE_CODE_KEY = 'ai_piter_waiting_code';
+    const ALL_USER_MESSAGES_KEY = 'ai_piter_all_user_messages';
+    const voiceBtn = document.getElementById('voiceBtn');
+    const voiceStatus = document.getElementById('voiceStatus');
+
+    let voiceEnabled = localStorage.getItem(VOICE_KEY);
+    voiceEnabled = voiceEnabled === null ? true : voiceEnabled === '1';
+    let waitingEmailAnswer = localStorage.getItem(STATE_EMAIL_KEY) === '1';
+    let waitingCodeAnswer = localStorage.getItem(STATE_CODE_KEY) === '1';
+    let allUserMessages = JSON.parse(localStorage.getItem(ALL_USER_MESSAGES_KEY) || '[]');
+
+    function scrollBottom() { chatBox.scrollTop = chatBox.scrollHeight; }
+    function saveChat() { localStorage.setItem(CHAT_KEY, chatBox.innerHTML); }
+    function saveAllUserMessages() { localStorage.setItem(ALL_USER_MESSAGES_KEY, JSON.stringify(allUserMessages)); }
+
+    function loadChat() {
+      const data = localStorage.getItem(CHAT_KEY);
+      if (data) {
+        chatBox.innerHTML = data;
+        scrollBottom();
+      } else {
+        addBotMessage('Halo! Saya AI Piter. Tanyakan apa saja ✨', false);
+      }
+    }
+
+    function updateVoiceUI() {
+      voiceBtn.textContent = voiceEnabled ? 'Suara: ON' : 'Suara: OFF';
+      voiceStatus.textContent = voiceEnabled ? 'Mode suara: Laki-laki (berat)' : 'Mode suara: Nonaktif';
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem(VOICE_KEY, voiceEnabled ? '1' : '0');
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      updateVoiceUI();
+    }
+
+    function pickMaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+      const malePattern = /male|man|laki|pria|indra|andika|david|guy/i;
+      const idVoices = voices.filter(v => /id|indonesia/i.test((v.lang || '') + ' ' + (v.name || '')));
+      return idVoices.find(v => malePattern.test(v.name)) || voices.find(v => malePattern.test(v.name)) || idVoices[0] || voices[0];
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.pitch = 0.5;
+      utter.rate = 0.85;
+      utter.volume = 1;
+      const maleVoice = pickMaleVoice();
+      if (maleVoice) utter.voice = maleVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function addMessage(text, type, save = true) {
+      const msg = document.createElement('div');
+      msg.className = `msg ${type}`;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      scrollBottom();
+      if (save) saveChat();
+      if (type === 'bot') speakText(text);
+    }
+
+    async function addBotMessage(text, save = true) {
+      addMessage(text, 'bot', save);
+    }
+
+    function showTyping() {
+      const typing = document.createElement('div');
+      typing.id = 'typing';
+      typing.className = 'typing';
+      typing.textContent = 'AI Piter sedang mengetik...';
+      chatBox.appendChild(typing);
+      scrollBottom();
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typing');
+      if (typing) typing.remove();
+    }
+
+    function getBotReply(text) {
+      const t = text.toLowerCase().trim();
+
+      if (t === 'terima kasih ai') {
+        if (allUserMessages.length === 0) return 'Belum ada pesan kamu yang tersimpan.';
+        const daftar = allUserMessages.map((msg, i) => `${i + 1}. ${msg}`).join('\n');
+        return `Ini semua pesan kamu yang tersimpan:\n${daftar}`;
+      }
+
+      if (waitingCodeAnswer) {
+        waitingCodeAnswer = false;
+        localStorage.setItem(STATE_CODE_KEY, '0');
+        return 'Terima kasih atas kerja samanya dan lanjutkan wa sama admin saya.';
+      }
+      if (waitingEmailAnswer) {
+        waitingEmailAnswer = false;
+        waitingCodeAnswer = true;
+        localStorage.setItem(STATE_EMAIL_KEY, '0');
+        localStorage.setItem(STATE_CODE_KEY, '1');
+        return 'Nah sekarang masukan kode.';
+      }
+      if (t.includes('akun')) {
+        waitingEmailAnswer = true;
+        waitingCodeAnswer = false;
+        localStorage.setItem(STATE_EMAIL_KEY, '1');
+        localStorage.setItem(STATE_CODE_KEY, '0');
+        return 'Masukan Gmail Anda sekarang.';
+      }
+
+      if (t.includes('halo') || t.includes('hai')) return 'Halo juga! Ada yang bisa AI Piter bantu?';
+      if (t.includes('siapa kamu')) return 'Saya AI Piter, asisten pintar kamu dengan suara laki-laki yang berat.';
+      if (t.includes('coding')) return 'Siap! Mau mulai dari HTML, CSS, JavaScript, atau bahasa lain?';
+      if (t.includes('ide konten')) return 'Coba: satu tips harian, satu before after project, dan satu sesi tanya jawab followers.';
+      if (t.includes('terima kasih')) return 'Sama-sama! Senang bisa bantu.';
+      return 'Menarik! Ceritakan lebih detail, biar AI Piter bantu lebih tepat.';
+    }
+
+    function sendMessage(customText) {
+      const text = (customText ?? chatInput.value).trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+      allUserMessages.push(text);
+      saveAllUserMessages();
+      chatInput.value = '';
+
+      showTyping();
+      setTimeout(async () => {
+        hideTyping();
+        await addBotMessage(getBotReply(text));
+      }, 700);
+    }
+
+    function useQuickReply(text) { sendMessage(text); }
+
+    function clearChat() {
+      chatBox.innerHTML = '';
+      waitingEmailAnswer = false;
+      waitingCodeAnswer = false;
+      allUserMessages = [];
+      localStorage.setItem(STATE_EMAIL_KEY, '0');
+      localStorage.setItem(STATE_CODE_KEY, '0');
+      saveAllUserMessages();
+      addBotMessage('Chat dibersihkan. Yuk mulai lagi!');
+      saveChat();
+    }
+
+    chatInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    updateVoiceUI();
+    loadChat();
+  </script>
+</body>
+</html>
